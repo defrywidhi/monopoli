@@ -29,6 +29,7 @@ Dokumen ini merangkum kesepakatan awal dan menjadi acuan sebelum desain alur, te
 - Pemain bergabung menggunakan nama panggilan; pembuatan akun tidak diperlukan.
 - Nama panggilan harus unik di dalam satu sesi.
 - Satu sesi memiliki tepat satu bankir.
+- Sesi mendukung 2–6 pemain. Untuk rancangan awal, batas ini dihitung sebagai pemain; bankir yang tidak ikut bermain tidak dihitung.
 - Sesi memerlukan koneksi internet agar data tersinkron antarperangkat.
 
 ### 4.2 Peran bankir
@@ -42,11 +43,16 @@ Bankir dapat mengelola pemain dan menyetujui atau menolak transaksi yang diajuka
 
 ### 4.3 Saldo dan transaksi
 
+- Saldo awal default adalah Rp150.000; bankir dapat mengubahnya saat menyiapkan sesi.
 - Pemain dapat melihat saldo terkini.
-- Pemain dapat mengajukan transaksi, misalnya pembayaran kepada pemain lain atau pembayaran kepada bank.
-- Saldo hanya berubah setelah transaksi disetujui bankir.
+- Pemain dapat mengajukan transaksi dengan kategori yang lebih luas, termasuk pembayaran dan transaksi terkait aset.
+- Saldo hanya berubah setelah transaksi yang diajukan pemain disetujui bankir.
+- Sistem menyediakan pencatatan sederhana untuk aset dalam permainan, termasuk tanah/properti, rumah, hotel, dan aset lain yang relevan. Aset dicatat saat diperoleh atau dibangun; tidak perlu mengisi katalog seluruh aset sebelum permainan.
+- Saat mencatat aset, bankir memasukkan nama, kategori, pemilik, dan nilai/harga yang disepakati. Rumah dan hotel dicatat sebagai aset terkait properti dengan biaya yang dimasukkan saat dibangun.
+- Pencatatan dilakukan manual; sistem tidak memvalidasi aturan pembelian atau pembangunan pada MVP. Katalog aset bawaan dapat dipertimbangkan kemudian.
+- Perubahan kepemilikan aset dan harga/nilai yang dicatat harus dapat ditelusuri melalui riwayat.
 - Bankir dapat mencatat transaksi langsung untuk kejadian permainan seperti pajak, hadiah, kartu, penjara, lelang, pinjaman, atau pembayaran lainnya.
-- Jenis aturan di atas pada MVP ditangani sebagai transaksi manual; aplikasi tidak harus mengotomatisasi seluruh aturan Monopoli.
+- Lelang dicatat bankir secara manual, termasuk pemenang dan harga. Lelang interaktif melalui ponsel tidak termasuk MVP.
 - Riwayat menampilkan transaksi dan statusnya agar pemain dapat meninjau apa yang terjadi.
 
 ### 4.4 Koreksi saldo dan audit
@@ -56,7 +62,14 @@ Bankir dapat mengelola pemain dan menyetujui atau menolak transaksi yang diajuka
 - Catatan koreksi setidaknya memuat pemain yang terdampak, jumlah perubahan, saldo sebelum dan sesudah, waktu, bankir yang melakukan koreksi, serta alasan.
 - Transaksi yang perlu diperbaiki sebaiknya dikoreksi dengan catatan transaksi lanjutan, bukan dihapus dari riwayat.
 
-### 4.5 Antarmuka
+### 4.5 Akhir sesi
+
+- Bankir dapat mengakhiri sesi.
+- Saat mengakhiri sesi, sistem menampilkan ringkasan hasil dan pemenang. Jika sesi berakhir karena kebangkrutan, pemenangnya adalah pemain terakhir yang belum bangkrut. Jika sesi berakhir sebelum ada pemain bangkrut, pemenang ditentukan dari total kekayaan (saldo tunai ditambah nilai aset yang tercatat). Jika nilai tertinggi seri, hasil ditampilkan sebagai seri.
+- Ekspor data tidak termasuk MVP.
+- Sesi dan riwayat dapat dibaca selama 30 hari setelah diakhiri, lalu dihapus otomatis.
+
+### 4.6 Antarmuka
 
 - Berupa web app yang nyaman digunakan di ponsel.
 - Antarmuka pemain berfokus pada saldo, pengajuan transaksi, dan riwayat.
@@ -87,7 +100,9 @@ Bankir dapat mengelola pemain dan menyetujui atau menolak transaksi yang diajuka
 
 - Penggunaan tanpa internet dan sinkronisasi setelah koneksi pulih.
 - Akun, kata sandi, dan profil permanen.
-- Otomatisasi seluruh kartu dan aturan Monopoli.
+- Pemulihan atau pemindahan akses bankir ke perangkat lain.
+- Ekspor riwayat sesi.
+- Otomatisasi penuh lelang, kartu, dan seluruh aturan Monopoli; pencatatan manual oleh bankir tetap tersedia.
 - Fitur sosial atau kompetitif di luar sesi permainan.
 - Aplikasi native terpisah untuk Android dan iOS.
 
@@ -95,22 +110,19 @@ Bankir dapat mengelola pemain dan menyetujui atau menolak transaksi yang diajuka
 
 Hal-hal berikut belum diputuskan dan perlu dikonfirmasi sebelum atau selama perancangan rinci:
 
-1. Berapa saldo awal dan pecahan/nominal yang digunakan? Apakah nilainya dapat diatur saat membuat sesi?
-2. Apakah kode sesi cukup, atau bankir juga perlu PIN untuk mencegah orang lain mengambil alih kontrol sesi?
-3. Kapan sesi berakhir, dan apakah riwayat sesi perlu bisa dibuka kembali atau diekspor setelah permainan selesai?
-4. Apakah jumlah pemain perlu dibatasi, atau cukup mengikuti aturan dan kemampuan layanan yang digunakan?
-5. Apakah pemain boleh mengajukan hanya pembayaran, atau juga jenis transaksi lain yang dipilih dari daftar?
-6. Apakah persetujuan bankir diperlukan untuk setiap transaksi pemain tanpa pengecualian? Kesepakatan saat ini: ya.
+1. Detail daftar kategori aset bawaan dapat ditentukan saat implementasi; kategori khusus tetap dapat dimasukkan. Status aset bersifat opsional dan dicatat manual, misalnya digadaikan.
 
 ## 9. Kriteria penerimaan awal
 
 MVP dapat dianggap memenuhi kebutuhan inti apabila:
 
-- Bankir dapat membuat sesi dan menentukan apakah ikut bermain.
-- Pemain dapat bergabung dengan kode dan nama panggilan tanpa membuat akun.
+- Bankir dapat membuat sesi, menentukan apakah ikut bermain, dan mengatur saldo awal (default Rp150.000).
+- Pemain dapat bergabung dengan kode dan nama panggilan tanpa membuat akun; sesi membatasi 2–6 pemain.
 - Setiap pemain dapat melihat saldonya dari perangkat sendiri.
 - Pemain dapat mengajukan transaksi dan saldo baru berubah setelah bankir menyetujuinya.
-- Bankir dapat mencatat transaksi manual dan melakukan koreksi saldo.
-- Riwayat menunjukkan transaksi serta koreksi dengan informasi yang cukup untuk menjelaskan perubahan saldo.
+- Bankir dapat mencatat transaksi manual, transaksi aset, serta melakukan koreksi saldo.
+- Aset dan perubahan kepemilikannya dapat dicatat dan dilihat oleh peserta.
+- Bankir dapat mengakhiri sesi dan melihat ringkasan hasil serta pemenang: pemain terakhir yang belum bangkrut, atau total kekayaan tertinggi (saldo tunai ditambah nilai aset yang tercatat) jika sesi berakhir sebelum ada yang bangkrut; jika seri, hasil ditampilkan sebagai seri.
+- Riwayat menunjukkan transaksi, perubahan aset, serta koreksi dengan informasi yang cukup untuk menjelaskan perubahan saldo dan kepemilikan.
 - Sistem bekerja antarperangkat saat terhubung ke internet.
 - Penggunaan dapat dimulai tanpa biaya, dengan catatan layanan gratis memiliki batas dan ketentuan masing-masing.
