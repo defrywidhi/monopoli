@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { getAdminSupabase } from "@/lib/supabase";
+import { ActionDialog, type ActionDialogConfig } from "@/components/ActionDialog";
 
 type Room = {
   id: string;
@@ -40,6 +41,7 @@ export default function AdminPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [dialog, setDialog] = useState<ActionDialogConfig | null>(null);
 
   const loadRooms = useCallback(async () => {
     if (!supabase) throw new Error("Konfigurasi Supabase belum tersedia.");
@@ -107,23 +109,33 @@ export default function AdminPage() {
     }
   };
 
-  const endRoom = async (room: Room) => {
-    if (!supabase || !window.confirm(`Akhiri ruangan ${room.join_code}? Pemain tidak dapat melanjutkan sesi.`)) return;
-    setBusy(true); setError(""); setNotice("");
-    const { error: rpcError } = await supabase.rpc("admin_end_room", { p_session_id: room.id });
-    if (rpcError) setError(rpcError.message);
-    else { setNotice(`Ruangan ${room.join_code} diakhiri dan akan dibersihkan setelah masa retensi.`); await loadRooms(); }
-    setBusy(false);
-  };
+  const endRoom = (room: Room) => setDialog({
+    title: `Akhiri ruangan ${room.join_code}?`,
+    description: "Pemain tidak dapat melanjutkan sesi. Riwayat tetap tersedia selama masa retensi.",
+    confirmLabel: "Akhiri ruangan",
+    danger: true,
+    onConfirm: async () => {
+      if (!supabase) throw new Error("Konfigurasi Supabase belum tersedia.");
+      const { error: rpcError } = await supabase.rpc("admin_end_room", { p_session_id: room.id });
+      if (rpcError) throw rpcError;
+      setNotice(`Ruangan ${room.join_code} diakhiri dan akan dibersihkan setelah masa retensi.`);
+      await loadRooms();
+    },
+  });
 
-  const deleteRoom = async (room: Room) => {
-    if (!supabase || !window.confirm(`Hapus ruangan ${room.join_code} beserta semua saldo, aset, transaksi, dan riwayatnya secara permanen?`)) return;
-    setBusy(true); setError(""); setNotice("");
-    const { error: rpcError } = await supabase.rpc("admin_delete_room", { p_session_id: room.id });
-    if (rpcError) setError(rpcError.message);
-    else { setNotice(`Ruangan ${room.join_code} dan seluruh datanya telah dihapus.`); await loadRooms(); }
-    setBusy(false);
-  };
+  const deleteRoom = (room: Room) => setDialog({
+    title: `Hapus ruangan ${room.join_code} secara permanen?`,
+    description: "Seluruh saldo, aset, transaksi, dan riwayat sesi akan dihapus. Tindakan ini tidak dapat dibatalkan.",
+    confirmLabel: "Hapus permanen",
+    danger: true,
+    onConfirm: async () => {
+      if (!supabase) throw new Error("Konfigurasi Supabase belum tersedia.");
+      const { error: rpcError } = await supabase.rpc("admin_delete_room", { p_session_id: room.id });
+      if (rpcError) throw rpcError;
+      setNotice(`Ruangan ${room.join_code} dan seluruh datanya telah dihapus.`);
+      await loadRooms();
+    },
+  });
 
   const logout = async () => {
     if (supabase) await supabase.auth.signOut();
@@ -162,5 +174,6 @@ export default function AdminPage() {
       </section>
       <p className="admin-retention-note">Penghapusan manual bersifat permanen dan dicatat di audit admin. Penghapusan otomatis berjalan melalui jadwal Vercel Cron.</p>
     </section>
+    {dialog && <ActionDialog key={dialog.title} config={dialog} onCloseAction={() => setDialog(null)} />}
   </main>;
 }

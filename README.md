@@ -30,6 +30,7 @@ Jangan pernah menaruh `SUPABASE_SERVICE_ROLE_KEY` atau `CRON_SECRET` pada variab
 ## Deployment Vercel
 
 - Hubungkan repositori ke Vercel dan tambahkan `NEXT_PUBLIC_SUPABASE_URL` serta `NEXT_PUBLIC_SUPABASE_ANON_KEY` sebagai environment variables.
+- Tambahkan `NEXT_PUBLIC_SITE_URL` dengan origin domain produksi (contoh: `https://monopoli.example.com`) agar canonical, sitemap, dan metadata berbagi mengarah ke domain utama. Tanpa ini, gunakan `VERCEL_PROJECT_PRODUCTION_URL` sebagai fallback.
 - Tambahkan `SUPABASE_SERVICE_ROLE_KEY` dan `CRON_SECRET` sebagai **server-only environment variables**. Keduanya dipakai endpoint terjadwal untuk menghapus ruangan berakhir setelah 30 hari dan ruangan terbengkalai setelah 30 hari tanpa aktivitas.
 - `vercel.json` menjadwalkan `/api/cleanup` setiap hari. Pastikan fitur Cron tersedia pada paket Vercel yang digunakan.
 - Paket gratis Supabase/Vercel mempunyai batas dan ketentuan yang dapat berubah; periksa sebelum publikasi.
