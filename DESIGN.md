@@ -65,6 +65,8 @@ Sediakan aksi untuk mengakhiri sesi setelah konfirmasi bankir. Tampilkan ringkas
 
 - Jumlah transaksi harus positif; arah transaksi ditentukan oleh jenis dan pihak yang terlibat.
 - Permintaan pemain dibuat sebagai transaksi berstatus `pending` dan tidak langsung mengubah saldo.
+- Saat pemain melewati Start, bankir dapat menggunakan aksi khusus untuk menambahkan Rp20.000; transaksi dicatat dengan kategori/alasan **Melewati Start**.
+- Jika bankir ikut bermain, kontrol saldo bankir sendiri tersedia sama seperti pemain lain, termasuk bonus Start dan koreksi saldo.
 - Persetujuan bankir memvalidasi ulang saldo terkini sebelum perubahan diterapkan.
 - Jika pemain tidak memiliki uang tunai cukup untuk memenuhi kewajiban, alur permainan yang dimaksud adalah melelang aset pemain untuk menutup kekurangan. Jika hasil pelelangan tetap tidak cukup, pemain dinyatakan bangkrut/kalah.
 - Untuk MVP, bankir dapat mencatat pelelangan dan perubahan kepemilikan aset secara manual; sistem harus menjaga agar saldo, aset, dan riwayat konsisten. Otomatisasi proses lelang dan penentuan bangkrut dapat menjadi pengembangan lanjutan.
@@ -122,14 +124,13 @@ Untuk implementasi, model **ledger/entri perubahan saldo yang append-only** lebi
 
 ## 5. Akses dan keamanan minimum
 
-Tanpa akun, kode sesi sebaiknya hanya menjadi kode bergabung, bukan kunci bankir. Rekomendasi:
+Tidak ada pendaftaran akun dengan nama pengguna/kata sandi, tetapi aplikasi memakai identitas Supabase Anonymous Sign-In per browser/perangkat agar backend dapat membedakan peserta dan bankir.
 
-- Saat membuat sesi, hasilkan token bankir acak yang tidak ditampilkan kembali secara penuh dan simpan dengan aman pada perangkat bankir.
-- Pemain mendapat token akses peserta setelah bergabung; token itu hanya memberi hak melihat dan mengajukan transaksi sebagai peserta tersebut.
-- Jangan menyimpan token rahasia bankir di kode frontend atau membagikannya dalam URL/QR pemain.
-- Operasi persetujuan dan koreksi harus divalidasi di sisi server/database, bukan hanya disembunyikan dari UI pemain.
-- Batasi upaya menebak kode sesi; pertimbangkan kode alfanumerik yang cukup panjang.
-- Karena tanpa akun, kehilangan data browser/token dapat menyebabkan kehilangan akses. Perlu keputusan tentang mekanisme pemulihan yang tetap sederhana.
+- Kode sesi hanya untuk bergabung, bukan kunci bankir. Peran bankir dan pemain dikaitkan dengan identitas anonim Supabase.
+- RLS membatasi pembacaan data ke anggota sesi; operasi saldo dan aset menggunakan fungsi database yang memvalidasi peran dan sesi.
+- Kunci `service_role` hanya digunakan server-side untuk pekerjaan terjadwal dan tidak boleh dikirim ke browser.
+- Membersihkan penyimpanan browser dapat menghilangkan akses ke sesi. Pemulihan/perpindahan bankir ke perangkat lain belum termasuk MVP.
+- Kode sesi perlu dibagikan hanya kepada pemain yang dimaksud. Penambahan rate limit khusus untuk percobaan kode dapat dievaluasi sebelum publikasi.
 
 ## 6. Stack teknis yang disepakati
 
@@ -137,6 +138,7 @@ Tanpa akun, kode sesi sebaiknya hanya menjadi kode bergabung, bukan kunci bankir
 - **Backend/database:** Supabase PostgreSQL.
 - **Sinkronisasi langsung:** Supabase Realtime.
 - **Hosting:** Vercel.
+- **Pembersihan sesi:** Vercel Cron memanggil endpoint server-side harian; endpoint menghapus sesi yang melewati masa retensi 30 hari menggunakan kunci service role.
 - **Antarmuka:** web responsif untuk ponsel dan desktop; dukungan PWA dapat ditambahkan bila dibutuhkan.
 
 Paket gratis Supabase dan Vercel menjadi prioritas untuk MVP. Batas penggunaan, kebijakan proyek tidak aktif, kapasitas database/realtime, dan dukungan penjadwalan penghapusan sesi harus diperiksa saat implementasi dan sebelum publikasi. Paket gratis tidak menjamin penggunaan tanpa batas atau tanpa perubahan ketentuan.
@@ -155,6 +157,7 @@ Keputusan prinsip:
 2. Dua pemain dengan nama sama tidak dapat bergabung dalam satu sesi.
 3. Pemain mengajukan pembayaran; saldo tidak berubah sampai bankir menyetujui.
 4. Saat disetujui, saldo pihak terkait berubah dan riwayat menampilkan transaksi.
+5. Bankir mencatat bonus Rp20.000 saat pemain melewati Start; saldo pemain dan riwayat diperbarui.
 5. Permintaan yang ditolak tetap tercatat, tanpa perubahan saldo.
 6. Bankir mencatat transaksi manual dan kedua saldo/riwayat diperbarui.
 7. Bankir mengoreksi saldo dengan alasan; saldo berubah dan koreksi terlihat sebagai catatan terpisah.

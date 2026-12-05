@@ -44,6 +44,8 @@ Bankir dapat mengelola pemain dan menyetujui atau menolak transaksi yang diajuka
 ### 4.3 Saldo dan transaksi
 
 - Saldo awal default adalah Rp150.000; bankir dapat mengubahnya saat menyiapkan sesi.
+- Saat pemain melewati Start, bankir dapat mencatat bonus Rp20.000 melalui aksi khusus; catatan masuk ke riwayat sebagai transaksi bank.
+- Jika bankir ikut bermain, ia juga merupakan pemain biasa dan dapat menerima bonus Start serta mengelola/koreksi saldonya sendiri.
 - Pemain dapat melihat saldo terkini.
 - Pemain dapat mengajukan transaksi dengan kategori yang lebih luas, termasuk pembayaran dan transaksi terkait aset.
 - Saldo hanya berubah setelah transaksi yang diajukan pemain disetujui bankir.
