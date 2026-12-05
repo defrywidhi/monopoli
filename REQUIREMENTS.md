@@ -47,8 +47,10 @@ Bankir dapat mengelola pemain dan menyetujui atau menolak transaksi yang diajuka
 - Saat pemain melewati Start, bankir dapat mencatat bonus Rp20.000 melalui aksi khusus; catatan masuk ke riwayat sebagai transaksi bank.
 - Jika bankir ikut bermain, ia juga merupakan pemain biasa dan dapat menerima bonus Start serta mengelola/koreksi saldonya sendiri.
 - Pemain dapat melihat saldo terkini.
-- Pemain dapat mengajukan transaksi dengan kategori yang lebih luas, termasuk pembayaran dan transaksi terkait aset.
-- Saldo hanya berubah setelah transaksi yang diajukan pemain disetujui bankir.
+- Pemain dapat mengajukan tiga arah transaksi: membayar pemain lain, membayar bank, atau menerima uang dari bank.
+- Kategori transaksi mencakup pembayaran/sewa, pajak, denda, kartu Kesempatan, Dana Umum, pembelian aset, dan lainnya.
+- Semua transaksi yang diajukan pemain baru mengubah saldo setelah disetujui bankir. Bankir juga dapat mencatat transaksi langsung.
+- Bank adalah pihak virtual tanpa saldo akun tersendiri; pada transaksi bank, hanya saldo pemain terkait yang berubah.
 - Sistem menyediakan pencatatan sederhana untuk aset dalam permainan, termasuk tanah/properti, rumah, hotel, dan aset lain yang relevan. Aset dicatat saat diperoleh atau dibangun; tidak perlu mengisi katalog seluruh aset sebelum permainan.
 - Saat mencatat aset, bankir memasukkan nama, kategori, pemilik, dan nilai/harga yang disepakati. Rumah dan hotel dicatat sebagai aset terkait properti dengan biaya yang dimasukkan saat dibangun.
 - Pencatatan dilakukan manual; sistem tidak memvalidasi aturan pembelian atau pembangunan pada MVP. Katalog aset bawaan dapat dipertimbangkan kemudian.

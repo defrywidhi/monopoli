@@ -65,6 +65,9 @@ Sediakan aksi untuk mengakhiri sesi setelah konfirmasi bankir. Tampilkan ringkas
 
 - Jumlah transaksi harus positif; arah transaksi ditentukan oleh jenis dan pihak yang terlibat.
 - Permintaan pemain dibuat sebagai transaksi berstatus `pending` dan tidak langsung mengubah saldo.
+- Ada tiga arah transaksi yang diajukan pemain: `player_to_player` (bayar pemain lain), `player_to_bank` (bayar bank), dan `bank_to_player` (menerima uang dari bank).
+- Bank adalah pihak virtual, bukan peserta dengan saldo. Transaksi ke/dari bank hanya mengubah saldo pemain yang terlibat.
+- Kategori transaksi mencakup pembayaran/sewa, pajak, denda, kartu Kesempatan, Dana Umum, pembelian aset, dan lainnya.
 - Saat pemain melewati Start, bankir dapat menggunakan aksi khusus untuk menambahkan Rp20.000; transaksi dicatat dengan kategori/alasan **Melewati Start**.
 - Jika bankir ikut bermain, kontrol saldo bankir sendiri tersedia sama seperti pemain lain, termasuk bonus Start dan koreksi saldo.
 - Persetujuan bankir memvalidasi ulang saldo terkini sebelum perubahan diterapkan.
@@ -155,8 +158,8 @@ Keputusan prinsip:
 
 1. Bankir membuat sesi pada satu perangkat dan pemain bergabung dari perangkat lain.
 2. Dua pemain dengan nama sama tidak dapat bergabung dalam satu sesi.
-3. Pemain mengajukan pembayaran; saldo tidak berubah sampai bankir menyetujui.
-4. Saat disetujui, saldo pihak terkait berubah dan riwayat menampilkan transaksi.
+3. Pemain mengajukan pembayaran ke pemain lain, pembayaran ke bank, atau penerimaan uang dari bank; saldo tidak berubah sampai bankir menyetujui.
+4. Saat disetujui, saldo pihak terkait berubah sesuai arah transaksi dan riwayat menampilkan sumber/tujuan yang benar.
 5. Bankir mencatat bonus Rp20.000 saat pemain melewati Start; saldo pemain dan riwayat diperbarui.
 5. Permintaan yang ditolak tetap tercatat, tanpa perubahan saldo.
 6. Bankir mencatat transaksi manual dan kedua saldo/riwayat diperbarui.
@@ -171,6 +174,7 @@ Keputusan prinsip:
 
 - Stack MVP: Next.js/React/TypeScript, Supabase PostgreSQL dan Realtime, serta Vercel.
 - Saldo awal default Rp150.000 dan dapat diubah bankir.
+- Transaksi pemain mendukung arah pemain→pemain, pemain→bank, dan bank→pemain; bank merupakan pihak virtual tanpa saldo terpisah.
 - Sesi dan riwayat bisa dibaca selama 30 hari setelah diakhiri, lalu dihapus otomatis.
 - Aset dicatat sambil bermain saat diperoleh atau dibangun; katalog harga di awal tidak wajib. Bankir mencatat nama, kategori, pemilik, dan nilai/harga, tanpa validasi aturan aset pada MVP.
 - Nilai total kekayaan memakai saldo tunai ditambah nilai aset yang tercatat. Jika nilai tertinggi seri, hasil ditampilkan sebagai seri.

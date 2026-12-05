@@ -19,12 +19,8 @@ export async function GET(request: Request) {
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
-  const { error, count } = await supabase
-    .from("game_sessions")
-    .delete({ count: "exact" })
-    .not("delete_after", "is", null)
-    .lte("delete_after", new Date().toISOString());
+  const { data, error } = await supabase.rpc("cleanup_expired_rooms");
 
   if (error) return NextResponse.json({ error: "Could not clean expired sessions." }, { status: 500 });
-  return NextResponse.json({ deleted: count ?? 0 });
+  return NextResponse.json({ deleted: Number(data ?? 0) });
 }
